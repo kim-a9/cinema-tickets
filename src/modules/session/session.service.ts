@@ -12,12 +12,9 @@ export class SessionService {
     private readonly sessionRepo: Repository<Session>,
   ) {}
 
-  async create(sessionDto: SessionDTO) {
-    if (await this.sessionRepo.findOneBy({ room: sessionDto.room })) {
-      throw new Error('Session in this room already exists');
-    }
+  async create(sessionDto: SessionDTO): Promise<Session> {
     const newSession = this.sessionRepo.create(sessionDto);
-    await this.sessionRepo.save(sessionDto);
+    await this.sessionRepo.save(newSession);
     return newSession;
     // return 'This action adds a new session';
   }
