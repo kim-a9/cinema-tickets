@@ -10,14 +10,15 @@ import {
 import { SessionService } from './session.service';
 // import { UpdateSessionDto } from './dto/update-session.dto';
 import { SessionDTO } from './dto/session.dto';
+import { Session } from './entities/session.entity';
 
 @Controller('/session')
 export class SessionController {
   constructor(private readonly sessionService: SessionService) {}
 
   @Post()
-  async create(@Body() sessionDto: SessionDTO) {
-    return await this.sessionService.create(sessionDto);
+  async create(@Body() sessionDto: SessionDTO): Promise<Session> {
+    return this.sessionService.create(sessionDto);
   }
 
   @Get()
