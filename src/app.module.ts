@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { SessionModule } from './session/session.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ModulesModule } from './modules/modules.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { SessionModule } from './modules/session/session.module';
 
 @Module({
   imports: [
@@ -23,7 +22,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       }),
     }),
     SessionModule,
-    ModulesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
