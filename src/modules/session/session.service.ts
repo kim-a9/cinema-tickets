@@ -13,25 +13,28 @@ export class SessionService {
   ) {}
 
   async create(sessionDto: SessionDTO) {
+    if (await this.sessionRepo.findOneBy({ room: sessionDto.room })) {
+      throw new Error('Session in this room already exists');
+    }
     const newSession = this.sessionRepo.create(sessionDto);
     await this.sessionRepo.save(sessionDto);
     return newSession;
     // return 'This action adds a new session';
   }
 
-  // findAll() {
-  //   return `This action returns all session`;
-  // }
+  findAll() {
+    return `This action returns all session`;
+  }
 
-  // findOne(id: number) {
-  //   return `This action returns a #${id} session`;
-  // }
+  findOne(id: number) {
+    return `This action returns a #${id} session`;
+  }
 
   // update(id: number, updateSessionDto: UpdateSessionDto) {
   //   return `This action updates a #${id} session`;
   // }
 
-  // remove(id: number) {
-  //   return `This action removes a #${id} session`;
-  // }
+  remove(id: number) {
+    return `This action removes a #${id} session`;
+  }
 }
