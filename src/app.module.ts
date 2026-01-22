@@ -19,6 +19,7 @@ import { SessionModule } from './modules/session/session.module';
         password: config.get<string>('DB_PASSWORD'),
         autoLoadEntities: true,
         synchronize: true,
+        logging: config.get<string>('NODE_ENV') === 'development',
       }),
     }),
     SessionModule,
