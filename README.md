@@ -2,30 +2,30 @@
 Uma API robusta para gerenciamento de sessões de cinema e reservas de assentos, construída com tecnologias modernas e escaláveis.
 
 🚀 Tecnologias Utilizadas
-Node.js + TypeScript - Ambiente de execução e linguagem tipada
+- Node.js + TypeScript - Ambiente de execução e linguagem tipada
 
-NestJS - Framework progressivo para construção eficiente de aplicações
+- NestJS - Framework progressivo para construção eficiente de aplicações
 
-Express - Servidor web rápido e minimalista
+- Express - Servidor web rápido e minimalista
 
-TypeORM - ORM para integração com banco de dados
+- TypeORM - ORM para integração com banco de dados
 
-PostgreSQL - Banco de dados relacional robusto
+- PostgreSQL - Banco de dados relacional robusto
 
-Docker - Containerização para ambiente consistente
+- Docker - Containerização para ambiente consistente
 
-Docker Compose - Orquestração de múltiplos containers
+- Docker Compose - Orquestração de múltiplos containers
 
 ## 📋 Pré-requisitos
 Antes de começar, certifique-se de ter instalado em sua máquina:
 
-Node.js (v18 ou superior)
+- Node.js (v18 ou superior)
 
-Docker e Docker Compose
+- Docker e Docker Compose
 
-PostgreSQL (opcional, se preferir não usar Docker)
+- PostgreSQL (opcional, se preferir não usar Docker)
 
-npm ou yarn
+- npm ou yarn
 
 ## 🏗️ Estrutura do Projeto
 
@@ -213,3 +213,12 @@ Remove um assento.
 -Comunicação assíncrona entre serviços
 -Notificações em tempo real
 -Processamento em fila para pagamentos e reservas
+
+
+# 📄 Licença
+Este projeto está sob a licença MIT. Veja o arquivo LICENSE para mais detalhes.
+
+
+
+
+Desenvolvido com ❤️ para cinéfilos e desenvolvedores
