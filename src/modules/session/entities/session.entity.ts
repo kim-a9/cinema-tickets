@@ -1,3 +1,4 @@
+import { Seat } from 'src/modules/seat/entities/seat.entity';
 import {
   Column,
   Entity,

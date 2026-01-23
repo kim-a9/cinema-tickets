@@ -1,4 +1,5 @@
 import { IsNumber, IsString } from 'class-validator';
+import { Seat } from 'src/modules/seat/entities/seat.entity';
 
 export class SessionDTO {
   @IsNumber()
@@ -7,8 +8,8 @@ export class SessionDTO {
   @IsString()
   movie?: string;
 
-  @IsNumber()
-  seat?: number;
+  @IsString()
+  seat?: Seat[];
 
   @IsNumber({ maxDecimalPlaces: 2 })
   price?: number;
