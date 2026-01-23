@@ -11,7 +11,7 @@ import {
 import { SeatStatus } from '../domain/enum/seat-status';
 
 @Entity()
-@Index(['sessionId', 'seatNumber'], { unique: true })
+@Index(['session', 'seatNumber'], { unique: true })
 export class Seat {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -27,7 +27,7 @@ export class Seat {
   status: SeatStatus;
 
   @ManyToOne(() => Session, (session) => session.seat)
-  @JoinColumn({ name: 'sessionId' })
+  @JoinColumn({ name: 'session' })
   session: Session;
 
   @VersionColumn() // Optimistic Locking para evitar double-booking
