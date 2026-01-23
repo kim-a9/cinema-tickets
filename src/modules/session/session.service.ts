@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { SessionDTO } from './dto/session.dto';
-// import { UpdateSessionDto } from './dto/update-session.dto';
+import { UpdateSessionDTO } from './dto/update-session.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Session } from './entities/session.entity';
 import { Repository } from 'typeorm';
@@ -43,18 +43,35 @@ export class SessionService {
   }
 
   async findAll(): Promise<Session[]> {
-    return await this.sessionRepo.find();
+    return await this.sessionRepo.find({ relations: ['seats'] });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} session`;
+  async findOne(id: string): Promise<Session | null> {
+    const session = await this.sessionRepo.findOne({
+      where: { id },
+      relations: ['seats'],
+    });
+
+    if (!session) {
+      throw new NotFoundException(`Sessão não encontrada`);
+    }
+    return session;
   }
 
-  // update(id: number, updateSessionDto: UpdateSessionDto) {
-  //   return `This action updates a #${id} session`;
-  // }
+  async update(
+    id: string,
+    updateSessionDto: UpdateSessionDTO,
+  ): Promise<Session> {
+    const session = await this.sessionRepo.preload({
+      id: id,
+      ...updateSessionDto,
+    });
 
-  remove(id: number) {
-    return `This action removes a #${id} session`;
+    if (!session) throw new NotFoundException(`Sessão ${id} não encontrada`);
+    return this.sessionRepo.save(session);
+  }
+
+  async remove(id: string) {
+    return await this.sessionRepo.delete({ id });
   }
 }
