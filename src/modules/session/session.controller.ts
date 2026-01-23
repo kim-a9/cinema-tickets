@@ -21,8 +21,8 @@ export class SessionController {
   }
 
   @Get()
-  findAll() {
-    return this.sessionService.findAll();
+  async findAll() {
+    return await this.sessionService.findAll();
   }
 
   @Get(':id')

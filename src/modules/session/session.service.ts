@@ -12,15 +12,16 @@ export class SessionService {
     private readonly sessionRepo: Repository<Session>,
   ) {}
 
-  async create(sessionDto: SessionDTO): Promise<Sessiosn> {
+  async create(sessionDto: SessionDTO): Promise<Session> {
     const newSession = this.sessionRepo.create(sessionDto);
     await this.sessionRepo.save(newSession);
     return newSession;
-    // return 'This action adds a new session';
+    // implementar seed para criar automaticamete os assentos 
+    // assim que a sessão for criada
   }
 
-  findAll() {
-    return `This action returns all session`;
+  async findAll(): Promise<Session[]> {
+    return await this.sessionRepo.find();
   }
 
   findOne(id: number) {
