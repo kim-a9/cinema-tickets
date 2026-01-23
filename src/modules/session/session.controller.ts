@@ -1,14 +1,5 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  // Patch,
-  Param,
-  Patch,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch } from '@nestjs/common';
 import { SessionService } from './session.service';
-// import { UpdateSessionDto } from './dto/update-session.dto';
 import { SessionDTO } from './dto/session.dto';
 import { UpdateSessionDTO } from './dto/update-session.dto';
 
@@ -38,9 +29,4 @@ export class SessionController {
   ) {
     return await this.sessionService.update(id, updateSessionDto);
   }
-
-  // @Delete('/:id')
-  // async remove(@Param('id') id: string) {
-  //   return await this.sessionService.remove(id);
-  // }
 }

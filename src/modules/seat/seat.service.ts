@@ -1,11 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { SeatDTO } from './dto/seat.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Seat } from './entities/seat.entity';
 import { Repository } from 'typeorm';
 import { Session } from '../session/entities/session.entity';
-import { SeatStatus } from './domain/enum/seat-status';
-// import { UpdateSeatDto } from './dto/update-seat.dto';
+import { UpdateSeatDTO } from './dto/update-seat.dto';
 
 @Injectable()
 export class SeatService {
@@ -16,38 +14,31 @@ export class SeatService {
     private readonly sessionRepo: Repository<Session>,
   ) {}
 
-  async create(seatDto: SeatDTO): Promise<Seat> {
-    const session = await this.sessionRepo.exists({
-      where: { id: seatDto.session },
+  async findAll(): Promise<Seat[]> {
+    return await this.seatRepo.find({ relations: ['session'] });
+  }
+
+  async findOne(id: string): Promise<Seat | null> {
+    const seat = await this.seatRepo.findOne({
+      where: { id },
+      relations: ['session'],
     });
 
-    if (!session) {
-      throw new NotFoundException(`Session with ID not found`);
+    if (!seat) {
+      throw new NotFoundException(`Assento não encontrado`);
     }
-
-    const seat = this.seatRepo.create({
-      ...seatDto,
-      status: SeatStatus.AVAILABLE,
-      session: { id: seatDto.session },
-    });
-
-    await this.seatRepo.save(seat);
     return seat;
   }
 
-  // findAll() {
-  //   return `This action returns all seat`;
-  // }
+  async update(id: string, updateSeatDto: UpdateSeatDTO): Promise<Seat> {
+    const seat = await this.seatRepo.preload({
+      id: id,
+      ...updateSeatDto,
+      session: { id: updateSeatDto.session },
+    });
 
-  // findOne(id: number) {
-  //   return `This action returns a #${id} seat`;
-  // }
+    if (!seat) throw new NotFoundException(`Assento ${id} não encontrado`);
 
-  // update(id: number, updateSeatDto: UpdateSeatDto) {
-  //   return `This action updates a #${id} seat`;
-  // }
-
-  // remove(id: number) {
-  //   return `This action removes a #${id} seat`;
-  // }
+    return await this.seatRepo.save(seat);
+  }
 }
