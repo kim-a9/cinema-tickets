@@ -27,6 +27,7 @@ import { Seat } from './modules/seat/entities/seat.entity';
         password: config.get<string>('DB_PASSWORD'),
         autoLoadEntities: true,
         synchronize: true,
+        dropSchema: true,
         logging: config.get<string>('NODE_ENV') === 'development',
       }),
     }),

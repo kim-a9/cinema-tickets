@@ -10,7 +10,7 @@ import {
 @Entity()
 export class Session {
   @PrimaryGeneratedColumn('uuid')
-  id: number;
+  id: string;
 
   @Column()
   @Unique(['room'])
