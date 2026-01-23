@@ -43,13 +43,13 @@ export class SessionService {
   }
 
   async findAll(): Promise<Session[]> {
-    return await this.sessionRepo.find({ relations: ['seats'] });
+    return await this.sessionRepo.find({ relations: ['seat'] });
   }
 
   async findOne(id: string): Promise<Session | null> {
     const session = await this.sessionRepo.findOne({
       where: { id },
-      relations: ['seats'],
+      relations: ['seat'],
     });
 
     if (!session) {
@@ -71,7 +71,7 @@ export class SessionService {
     return this.sessionRepo.save(session);
   }
 
-  async remove(id: string) {
-    return await this.sessionRepo.delete({ id });
-  }
+  // async remove(id: string) {
+  //   return await this.sessionRepo.delete({ id });
+  // }
 }

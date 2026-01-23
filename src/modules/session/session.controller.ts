@@ -5,7 +5,6 @@ import {
   Body,
   // Patch,
   Param,
-  Delete,
   Patch,
 } from '@nestjs/common';
 import { SessionService } from './session.service';
@@ -40,8 +39,8 @@ export class SessionController {
     return await this.sessionService.update(id, updateSessionDto);
   }
 
-  @Delete(':id')
-  async remove(@Param('id') id: string) {
-    return await this.sessionService.remove(id);
-  }
+  // @Delete('/:id')
+  // async remove(@Param('id') id: string) {
+  //   return await this.sessionService.remove(id);
+  // }
 }
