@@ -1,16 +1,7 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  // Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch } from '@nestjs/common';
 import { SessionService } from './session.service';
-// import { UpdateSessionDto } from './dto/update-session.dto';
 import { SessionDTO } from './dto/session.dto';
-import { Session } from './entities/session.entity';
+import { UpdateSessionDTO } from './dto/update-session.dto';
 
 @Controller('/session')
 export class SessionController {
@@ -26,18 +17,16 @@ export class SessionController {
     return await this.sessionService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.sessionService.findOne(+id);
+  @Get('/:id')
+  async findOne(@Param('id') id: string) {
+    return await this.sessionService.findOne(id);
   }
 
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateSessionDto: UpdateSessionDto) {
-  //   return this.sessionService.update(+id, updateSessionDto);
-  // }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.sessionService.remove(+id);
+  @Patch('/:id')
+  async update(
+    @Param('id') id: string,
+    @Body() updateSessionDto: UpdateSessionDTO,
+  ) {
+    return await this.sessionService.update(id, updateSessionDto);
   }
 }

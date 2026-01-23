@@ -2,29 +2,13 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Session } from './entities/session.entity';
-import { SessionController } from './session.controller';
-import { SessionService } from './session.service';
+import { Seat } from '../seat/entities/seat.entity';
+import { SeatController } from '../seat/seat.controller';
+import { SeatService } from '../seat/seat.service';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forFeature([Session]),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST'),
-        port: config.get<number>('DB_PORT'),
-        username: config.get<string>('DB_USERNAME'),
-        password: config.get<string>('DB_PASSWORD'),
-        database: config.get<string>('DB_DATABASE'),
-        autoLoadEntities: true,
-        synchronize: true,
-      }),
-    }),
-    SessionService,
-    SessionController,
-  ],
+  imports: [TypeOrmModule.forFeature([Session, Seat])],
+  controllers: [SessionController, SeatController],
+  providers: [SessionService, SeatService],
 })
 export class AppModule {}
