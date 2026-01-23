@@ -8,8 +8,8 @@ export class SessionController {
   constructor(private readonly sessionService: SessionService) {}
 
   @Post()
-  async create(@Body() sessionDto: SessionDTO) {
-    return await this.sessionService.create(sessionDto);
+  async create(@Body() sessionDto: SessionDTO): Promise<Session> {
+    return this.sessionService.create(sessionDto);
   }
 
   @Get()

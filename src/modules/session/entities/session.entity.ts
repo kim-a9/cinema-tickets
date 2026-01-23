@@ -19,8 +19,8 @@ export class Session {
   @Column()
   movie: string;
 
-  @OneToMany(() => Seat, (seat) => seat.session)
-  seat: Seat[];
+  // @OneToMany(() => Seat, (seat) => seat.session)
+  // seat: Seat[];
 
   @Column('decimal', { precision: 10, scale: 2 })
   price: number;
