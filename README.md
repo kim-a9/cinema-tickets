@@ -1,98 +1,215 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 🎬 Cinema Tickets API
+Uma API robusta para gerenciamento de sessões de cinema e reservas de assentos, construída com tecnologias modernas e escaláveis.
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+🚀 Tecnologias Utilizadas
+Node.js + TypeScript - Ambiente de execução e linguagem tipada
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+NestJS - Framework progressivo para construção eficiente de aplicações
 
-## Description
+Express - Servidor web rápido e minimalista
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+TypeORM - ORM para integração com banco de dados
 
-## Project setup
+PostgreSQL - Banco de dados relacional robusto
 
-```bash
-$ npm install
+Docker - Containerização para ambiente consistente
+
+Docker Compose - Orquestração de múltiplos containers
+
+## 📋 Pré-requisitos
+Antes de começar, certifique-se de ter instalado em sua máquina:
+
+Node.js (v18 ou superior)
+
+Docker e Docker Compose
+
+PostgreSQL (opcional, se preferir não usar Docker)
+
+npm ou yarn
+
+## 🏗️ Estrutura do Projeto
+
+```console
+cinema_tickets/
+├── src/
+│   ├── modules/
+│   │   ├── session/
+│   │   │   ├── entities/
+│   │   │   ├── controllers/
+│   │   │   ├── services/
+│   │   │   └── dtos/
+│   │   ├── seat/
+│   │   │   ├── entities/
+│   │   │   ├── controllers/
+│   │   │   ├── services/
+│   │   │   └── dtos/
+│   │   ├── reservation/    # Próxima implementação
+│   │   └── payment/       # Próxima implementação
+│   ├── common/
+│   ├── config/
+│   └── app.module.ts
+├── docker-compose.yml
+├── Dockerfile
+├── package.json
+└── README.md
+
 ```
 
-## Compile and run the project
+## Configuração com Docker
 
-```bash
-# development
-$ npm run start
+1. Clone o repositório
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```console
+git clone <repositorio-do-projeto>
+cd cinema_tickets
 ```
 
-## Run tests
+2. Configure as variáveis de ambiente
+Crie um arquivo .env na raiz do projeto baseado no .env.example. 
+EXEMPLO:
+```console
+# Database
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=user
+DB_PASSWORD=password
+DB_DATABASE=database
 
-```bash
-# unit tests
-$ npm run test
+# Application
+PORT=3000
+NODE_ENV=development
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# RabbitMQ (para implementações futuras)
+RABBITMQ_URL=amqp://guest:guest@localhost:5672
 ```
 
-## Deployment
+3. Inicie os containers
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```console
+docker-compose up -d
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+```
+Isso iniciará:
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+- PostgreSQL na porta 5432
+- pgAdmin (opcional) na porta 5050
+- RabbitMQ na porta 5672 (para implementações futuras)
+
+4. Instale as dependências
+```console
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+5. Execute as migrações do banco de dados
+```console
+npm run typeorm migration:run
+```
 
-## Resources
+6. Inicie a aplicação
+Desenvolvimento:
+```console
+npm run start:dev
+```
 
-Check out a few resources that may come in handy when working with NestJS:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+# 🔌 Endpoints Disponíveis
+## Sessões (Session)
 
-## Support
+**POST /session**
+Cria uma nova sessão.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Body:
+```json
+{
+  "room": 1,
+  "movie": "O Senhor dos Anéis: A Sociedade do Anel",
+  "seat": "A1",
+  "price": 15.00,
+  "dateAndTime": "2023-10-10T15:00:00"
+}
+```
 
-## Stay in touch
+**GET /session**
+Lista todas as sessões disponíveis.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Resposta exemplo:
+```json
+  {
+    "id": "uuid",
+    "room": 1,
+    "movie": "O Senhor dos Anéis: A Sociedade do Anel",
+    "seat": "A1",
+    "price": 15.00,
+    "dateAndTime": "2023-10-10T15:00:00"
+  } 
+  {"..."}
+```
 
-## License
+GET /sessions/:id
+Retorna uma sessão específica.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+PUT /sessions/:id
+Atualiza uma sessão existente.
+
+DELETE /sessions/:id
+Remove uma sessão.
+
+
+## Assentos (Seat)
+
+**POST /seat**
+Cria um novo assento.
+
+Body:
+```json
+{
+  "seatNumber": "A1",
+  "status": "AVAILABLE",
+  "session": "session_uuid"
+}
+```
+
+
+**GET /seat**
+Lista todos os assentos.
+
+Resposta:
+```json
+  {
+    "id": "uuid",
+    "seatNumber": "A1",
+    "status": "AVAILABLE",
+    "session": {
+      "id": "session_uuid",
+      "movie": "O Senhor dos Anéis: A Sociedade do Anel"
+    }
+  }
+```
+
+GET /seats/:id
+Retorna um assento específico.
+
+GET /seats/session/:sessionId
+Lista assentos por sessão.
+
+PUT /seats/:id
+Atualiza um assento existente.
+
+DELETE /seats/:id
+Remove um assento.
+
+## 🔜 Próximas Implementações
+1. Reservas (Reservation)
+-Endpoints para criar, consultar e cancelar reservas
+-Validação de assentos disponíveis
+-Tempo limite para confirmação de reserva
+
+2. Pagamentos (Payment)
+-Integração com gateways de pagamento
+-Processamento assíncrono de transações
+-Notificações de status de pagamento
+
+3. Mensageria com RabbitMQ
+-Comunicação assíncrona entre serviços
+-Notificações em tempo real
+-Processamento em fila para pagamentos e reservas
