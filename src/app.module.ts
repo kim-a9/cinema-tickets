@@ -11,6 +11,7 @@ import { SeatController } from './modules/seat/seat.controller';
 import { SeatModule } from './modules/seat/seat.module';
 import { Session } from './modules/session/entities/session.entity';
 import { Seat } from './modules/seat/entities/seat.entity';
+import { ReservationModule } from './modules/reservation/reservation.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { Seat } from './modules/seat/entities/seat.entity';
     }),
     SessionModule,
     SeatModule,
+    ReservationModule,
   ],
   controllers: [AppController, SessionController, SeatController],
   providers: [AppService, SessionService, SeatService],
