@@ -9,6 +9,7 @@ import {
   VersionColumn,
 } from 'typeorm';
 import { SeatStatus } from '../domain/enum/seat-status';
+import { Reservation } from 'src/modules/reservation/entities/reservation.entity';
 
 @Entity()
 @Index(['session', 'seatNumber'], { unique: true })
@@ -33,6 +34,7 @@ export class Seat {
   @VersionColumn() // Optimistic Locking para evitar double-booking
   version: number;
 
-  @Column({ nullable: true })
+  @ManyToOne(() => Reservation, (reservation) => reservation.seat)
+  @JoinColumn({ name: 'reservation' })
   reservationId: string;
 }
