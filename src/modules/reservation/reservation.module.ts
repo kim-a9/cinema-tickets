@@ -10,11 +10,13 @@ import { Seat } from '../seat/entities/seat.entity';
   imports: [
     ClientsModule.register([
       {
-        name: 'RMQ_SERVICE', // <--- Esse nome precisa ser igual ao do @Inject
+        name: 'RMQ_SERVICE',
         transport: Transport.RMQ,
         options: {
-          urls: ['amqp://localhost:5672'], // URL do seu RabbitMQ
-          queue: 'reservation_queue', // Nome da fila
+          urls: [
+            'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
+          ],
+          queue: 'reservation_queue',
         },
       },
     ]),
