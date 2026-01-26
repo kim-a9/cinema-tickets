@@ -14,7 +14,7 @@ async function bootstrap() {
       urls: [
         'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
       ],
-      queue: 'reservation_queue',
+      queue: 'reservation_expiration_queue',
       queueOptions: { durable: true },
     },
   });
