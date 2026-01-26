@@ -2,7 +2,10 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  ManyToMany,
+  Generated,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { ReservationStatus } from '../domain/enum/reservation.status';
@@ -14,11 +17,13 @@ export class Reservation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToMany(() => Session)
+  @ManyToOne(() => Session)
+  @JoinColumn({ name: 'session' })
   session: string;
 
-  @ManyToMany(() => Seat)
-  seat: string;
+  @OneToMany(() => Seat, (seat) => seat.reservationId)
+  // @JoinColumn({ name: 'seat' })
+  seat: Seat[];
 
   @Column({
     type: 'enum',
@@ -30,6 +35,7 @@ export class Reservation {
   @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ nullable: true })
+  @Column({ unique: true })
+  @Generated('uuid')
   idempotencyKey: string;
 }
