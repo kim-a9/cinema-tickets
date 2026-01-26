@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SessionModule } from './modules/session/session.module';
@@ -36,7 +34,7 @@ import { ReservationModule } from './modules/reservation/reservation.module';
     SeatModule,
     ReservationModule,
   ],
-  controllers: [AppController, SessionController, SeatController],
-  providers: [AppService, SessionService, SeatService],
+  controllers: [SessionController, SeatController],
+  providers: [SessionService, SeatService],
 })
 export class AppModule {}
