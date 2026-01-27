@@ -6,6 +6,7 @@ import { Reservation } from './entities/reservation.entity';
 import { Seat } from '../seat/entities/seat.entity';
 import { ReservationStatus } from './domain/enum/reservation.status';
 import { SeatStatus } from '../seat/domain/enum/seat-status';
+import { PaymentConfirmEvent } from './dto/event.dto';
 
 @Controller()
 export class ReservationConsumer {
@@ -31,26 +32,19 @@ export class ReservationConsumer {
         .setLock('pessimistic_write')
         .where('res.id = :id', { id: reservationId })
         .getOne();
-      // const reservation = await queryRunner.manager.findOne(Reservation, {
-      //   where: { id: reservationId },
-      //   lock: { mode: 'pessimistic_write' },
-      // });
 
-      // if (!reservation) {
-      //   await queryRunner.rollbackTransaction();
-      //   return;
-      // }
+      console.log(
+        `[DLX] Verificando se a reserva ${data.reservationId} deve ser expirada...`,
+      );
 
       if (reservation && reservation.status === ReservationStatus.PENDING) {
-        console.log(`[DLX] Expirando reserva ${reservationId}`);
+        console.log(`[DLX] Confirmado: Expirando reserva ${reservationId}`);
 
         const seats = await queryRunner.manager
           .createQueryBuilder(Seat, 'seat')
           .where('seat.reservation = :resId', { resId: reservationId })
           .getMany();
-        // const seats = await queryRunner.manager.find(Seat, {
-        //   where: { reservationId: reservationId },
-        // });
+
         reservation.status = ReservationStatus.CANCELED;
         await queryRunner.manager.save(reservation);
 
@@ -64,6 +58,9 @@ export class ReservationConsumer {
 
         await queryRunner.commitTransaction();
       } else {
+        console.log(
+          `[DLX] Abortando expiração: Reserva ${reservationId} já está como ${reservation?.status}`,
+        );
         console.log(`[DLX] Reserva ${reservationId} cancelada.`);
         await queryRunner.rollbackTransaction();
       }
@@ -73,5 +70,25 @@ export class ReservationConsumer {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  @EventPattern('payment_confirmed')
+  handlePaymentConfirmed(@Payload() data: PaymentConfirmEvent) {
+    console.log(' [PAGAMENTO CONFIRMADO] Processando ingresso...');
+
+    const { saleId, reservationId, movie } = data;
+
+    try {
+      console.log(
+        `Enviando e-mail de confirmação para a reserva: ${reservationId}`,
+      );
+
+      console.log(`Gerando ingresso para o filme: ${movie.movie}`);
+      console.log(`Venda vinculada: ${saleId}`);
+      console.log('Processamento concluído com sucesso!');
+    } catch (error) {
+      console.error('Erro ao processar pós-pagamento:', error);
+    }
+    return data;
   }
 }

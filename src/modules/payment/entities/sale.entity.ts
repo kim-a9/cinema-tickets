@@ -1,9 +1,9 @@
 import { Reservation } from 'src/modules/reservation/entities/reservation.entity';
-import { Session } from 'src/modules/session/entities/session.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -14,9 +14,9 @@ export class Sale {
   id: string;
 
   @OneToOne(() => Reservation)
+  @JoinColumn()
   reservation: Reservation;
 
-  @OneToOne(() => Session)
   @Column('decimal', { precision: 10, scale: 2 })
   price: number;
 

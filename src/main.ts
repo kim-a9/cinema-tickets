@@ -18,6 +18,22 @@ async function bootstrap() {
       queueOptions: { durable: true },
     },
   });
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.RMQ,
+    options: {
+      urls: [
+        'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
+      ],
+      queue: 'payment_queue',
+      queueOptions: {
+        durable: true,
+        arguments: {
+          'x-dead-letter-exchange': '',
+          'x-dead-letter-routing-key': 'reservation_expiration_queue',
+        },
+      },
+    },
+  });
   await app.startAllMicroservices();
 
   app.useGlobalPipes(

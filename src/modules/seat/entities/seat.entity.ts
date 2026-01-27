@@ -34,7 +34,7 @@ export class Seat {
   @VersionColumn()
   version: number;
 
-  @ManyToOne(() => Reservation, (reservation) => reservation.seat)
+  @ManyToOne(() => Reservation, (reservation) => reservation.id)
   @JoinColumn({ name: 'reservation' })
   reservationId: string | null;
 }

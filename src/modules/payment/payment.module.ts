@@ -6,7 +6,6 @@ import { Sale } from './entities/sale.entity';
 import { Seat } from '../seat/entities/seat.entity';
 import { Reservation } from '../reservation/entities/reservation.entity';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { DataSource } from 'typeorm';
 
 @Module({
   imports: [
@@ -18,11 +17,10 @@ import { DataSource } from 'typeorm';
           urls: [
             'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
           ],
-          queue: 'reservation_queue',
+          queue: 'payment_queue',
           queueOptions: {
             durable: true,
             arguments: {
-              'x-message-ttl': 30000,
               'x-dead-letter-exchange': '',
               'x-dead-letter-routing-key': 'reservation_expiration_queue',
             },
@@ -30,7 +28,7 @@ import { DataSource } from 'typeorm';
         },
       },
     ]),
-    TypeOrmModule.forFeature([Sale, Seat, Reservation, DataSource]),
+    TypeOrmModule.forFeature([Sale, Seat, Reservation]),
   ],
   controllers: [PaymentController],
   providers: [PaymentService],
