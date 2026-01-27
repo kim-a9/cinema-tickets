@@ -31,10 +31,10 @@ export class Seat {
   @JoinColumn({ name: 'session' })
   session: Session;
 
-  @VersionColumn() // Optimistic Locking para evitar double-booking
+  @VersionColumn()
   version: number;
 
   @ManyToOne(() => Reservation, (reservation) => reservation.seat)
   @JoinColumn({ name: 'reservation' })
-  reservationId: string;
+  reservationId: string | null;
 }

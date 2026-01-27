@@ -11,11 +11,13 @@ import { Session } from './modules/session/entities/session.entity';
 import { Seat } from './modules/seat/entities/seat.entity';
 import { ReservationModule } from './modules/reservation/reservation.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { Sale } from './modules/payment/entities/sale.entity';
+import { Reservation } from './modules/reservation/entities/reservation.entity';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forFeature([Session, Seat]),
+    TypeOrmModule.forFeature([Session, Seat, Sale, Reservation]),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

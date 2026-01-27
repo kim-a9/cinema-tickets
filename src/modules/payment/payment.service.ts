@@ -1,12 +1,11 @@
 import {
   BadRequestException,
-  ConflictException,
+  // ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PaymentDTO } from './dto/payment.dto';
-// import { UpdatePaymentDto } from './dto/update-payment.dto';
 import { DataSource, Repository } from 'typeorm';
 import { ClientProxy } from '@nestjs/microservices';
 import { Seat } from '../seat/entities/seat.entity';
@@ -15,6 +14,7 @@ import { Sale } from './entities/sale.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ReservationStatus } from '../reservation/domain/enum/reservation.status';
 import { SeatStatus } from '../seat/domain/enum/seat-status';
+import { Session } from '../session/entities/session.entity';
 
 @Injectable()
 export class PaymentService {
@@ -22,7 +22,7 @@ export class PaymentService {
     @InjectRepository(Sale) private paymentRepo: Repository<Sale>,
     @InjectRepository(Seat) private seatRepo: Repository<Seat>,
     @InjectRepository(Reservation) private reservRepo: Repository<Reservation>,
-    @Inject('RQM_SERVICE') private client: ClientProxy,
+    @Inject('RMQ_SERVICE') private client: ClientProxy,
     private dataSource: DataSource,
   ) {}
 
@@ -32,40 +32,63 @@ export class PaymentService {
     await queryRunner.startTransaction();
 
     try {
-      const reservation = await queryRunner.manager.findOne(Reservation, {
-        where: { id: paymentDto.reservation.id },
-        relations: ['seat'],
-        lock: { mode: 'pessimistic_write' },
-      });
+      const reservation = await queryRunner.manager
+        .createQueryBuilder(Reservation, 'res')
+        .setLock('pessimistic_write')
+        .where('res.id = :id', { id: paymentDto.reservation })
+        .getOne();
 
       if (!reservation) {
         throw new NotFoundException('Não foi possível encontrar a reserva.');
       }
 
-      const now = new Date();
-      const expirationTime = new Date(reservation.createdAt.getTime() + 30000);
-
-      if (
-        reservation.status === ReservationStatus.CANCELED ||
-        expirationTime > now
-      ) {
+      if (reservation.status !== ReservationStatus.PENDING) {
         throw new BadRequestException(
-          'O tempo da reserva expirou e não foi possível concluir o pagamento ',
+          'A reserva não é mais válida ou já foi processada',
         );
       }
 
-      if (reservation.status === ReservationStatus.CONFIRM) {
-        throw new ConflictException('Este assento já está ocupado.');
-      }
+      const seats = await queryRunner.manager
+        .createQueryBuilder(Seat, 'seat')
+        .where('seat.reservation = :resId', { resId: reservation.id })
+        .getMany();
+      // if (reservation.status !== ReservationStatus.PENDING) {
+      //   throw new BadRequestException(
+      //     'A reserva não é mais válida ou já foi processada',
+      //   );
+      // }
+      // const now = new Date();
+      // const expirationTime = new Date(reservation.createdAt.getTime() + 30000);
 
-      const existSale = await queryRunner.manager.findOne(Sale, {
-        where: { reservation: { id: reservation.id } },
-      });
+      // if (
+      //   reservation.status === ReservationStatus.CANCELED ||
+      //   expirationTime > now
+      // ) {
+      //   throw new BadRequestException(
+      //     'O tempo da reserva expirou e não foi possível concluir o pagamento ',
+      //   );
+      // }
 
-      if (existSale) return existSale;
+      // if (reservation.status === ReservationStatus.CONFIRM) {
+      //   throw new ConflictException('Este assento já está ocupado.');
+      // }
+
+      const sessionId = reservation.session;
+      const session = await queryRunner.manager
+        .createQueryBuilder(Session, 'session')
+        .where('session.id = :id', { id: sessionId })
+        .getOne();
+
+      if (!session) throw new NotFoundException('Sessão não encontrada');
+      // const existSale = await queryRunner.manager.findOne(Sale, {
+      //   where: { reservation: { id: reservation.id } },
+      // });
+
+      // if (existSale) return existSale;
 
       // simulaçao pagamento
-      const totalAmount = reservation.seat.length * 15;
+      const totalAmount = Number(session.price) * seats.length;
+      // const totalAmount = reservation.seat.length * reservation.session.price;
 
       //venda definitiva
       const sale = queryRunner.manager.create(Sale, {
@@ -79,8 +102,8 @@ export class PaymentService {
       reservation.status = ReservationStatus.CONFIRM;
       await queryRunner.manager.save(reservation);
 
-      const sortedSeats = reservation.seat.sort(((a, b) => a - b) as any);
-      for (const seat of sortedSeats) {
+      // const sortedSeats = reservation.seat.sort(((a, b) => a - b) as any);
+      for (const seat of seats) {
         seat.status = SeatStatus.SOLD;
         await queryRunner.manager.save(seat);
       }

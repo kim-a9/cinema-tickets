@@ -1,22 +1,12 @@
-import { IsDate, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 import { Reservation } from 'src/modules/reservation/entities/reservation.entity';
 
 export class PaymentDTO {
-  @IsString()
-  id: string;
-
-  @IsString()
+  @IsUUID()
+  @IsNotEmpty()
   reservation: Reservation;
 
-  @IsNumber()
-  price: number;
-
   @IsString()
+  @IsNotEmpty()
   paymentMethod: string;
-
-  @IsDate()
-  createdAt: Date;
-
-  @IsString()
-  transactionId: string;
 }

@@ -5,6 +5,7 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Reservation } from './entities/reservation.entity';
 import { Seat } from '../seat/entities/seat.entity';
+import { ReservationConsumer } from './events.controller';
 
 @Module({
   imports: [
@@ -30,7 +31,7 @@ import { Seat } from '../seat/entities/seat.entity';
     ]),
     TypeOrmModule.forFeature([Reservation, Seat]),
   ],
-  controllers: [ReservationController],
+  controllers: [ReservationController, ReservationConsumer],
   providers: [ReservationService],
 })
 export class ReservationModule {}

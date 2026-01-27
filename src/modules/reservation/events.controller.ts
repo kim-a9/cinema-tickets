@@ -26,34 +26,45 @@ export class ReservationConsumer {
     await queryRunner.startTransaction();
 
     try {
-      // Busca a reserva para ver o status ATUAL
-      const reservation = await queryRunner.manager.findOne(Reservation, {
-        where: { id: reservationId },
-        relations: ['seat'],
-        lock: { mode: 'pessimistic_write' },
-      });
+      const reservation = await queryRunner.manager
+        .createQueryBuilder(Reservation, 'res')
+        .setLock('pessimistic_write')
+        .where('res.id = :id', { id: reservationId })
+        .getOne();
+      // const reservation = await queryRunner.manager.findOne(Reservation, {
+      //   where: { id: reservationId },
+      //   lock: { mode: 'pessimistic_write' },
+      // });
 
-      if (!reservation) {
-        await queryRunner.rollbackTransaction();
-        return;
-      }
+      // if (!reservation) {
+      //   await queryRunner.rollbackTransaction();
+      //   return;
+      // }
 
-      if (reservation.status === ReservationStatus.PENDING) {
+      if (reservation && reservation.status === ReservationStatus.PENDING) {
         console.log(`[DLX] Expirando reserva ${reservationId}`);
 
+        const seats = await queryRunner.manager
+          .createQueryBuilder(Seat, 'seat')
+          .where('seat.reservation = :resId', { resId: reservationId })
+          .getMany();
+        // const seats = await queryRunner.manager.find(Seat, {
+        //   where: { reservationId: reservationId },
+        // });
         reservation.status = ReservationStatus.CANCELED;
         await queryRunner.manager.save(reservation);
 
-        for (const seat of reservation.seat) {
-          seat.status = SeatStatus.AVAILABLE;
-          // seat.reservationId = null;
-          await queryRunner.manager.save(seat);
+        if (seats && seats.length > 0) {
+          for (const seat of seats) {
+            seat.status = SeatStatus.AVAILABLE;
+            seat.reservationId = null;
+            await queryRunner.manager.save(seat);
+          }
         }
+
         await queryRunner.commitTransaction();
       } else {
-        console.log(
-          `[DLX] Reserva ${reservationId} já paga ou cancelada. Ignorando.`,
-        );
+        console.log(`[DLX] Reserva ${reservationId} cancelada.`);
         await queryRunner.rollbackTransaction();
       }
     } catch (err) {
