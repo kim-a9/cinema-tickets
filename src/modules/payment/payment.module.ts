@@ -15,7 +15,7 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
         transport: Transport.RMQ,
         options: {
           urls: [
-            'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
+            process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672',
           ],
           queue: 'payment_queue',
           queueOptions: {
