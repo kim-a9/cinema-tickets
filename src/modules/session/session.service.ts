@@ -24,20 +24,18 @@ export class SessionService {
     const rows = ['A', 'B', 'C', 'D', 'E'];
     const seatsToCreate: Seat[] = [];
 
-    // gera os objetos de assento
     for (const row of rows) {
       for (let i = 1; i <= 10; i++) {
-        const seatNumber = `${row}${i}`; // A1, A2...
+        const seatNumber = `${row}${i}`;
 
         const newSeat = this.seatRepo.create({
           seatNumber: seatNumber,
           status: SeatStatus.AVAILABLE,
-          session: newSession, // Vincula o assento à sessão
+          session: newSession,
         });
         seatsToCreate.push(newSeat);
       }
     }
-    // Salva todos os assentos
     await this.seatRepo.save(seatsToCreate);
     return newSession;
   }
@@ -70,8 +68,4 @@ export class SessionService {
     if (!session) throw new NotFoundException(`Sessão ${id} não encontrada`);
     return this.sessionRepo.save(session);
   }
-
-  // async remove(id: string) {
-  //   return await this.sessionRepo.delete({ id });
-  // }
 }

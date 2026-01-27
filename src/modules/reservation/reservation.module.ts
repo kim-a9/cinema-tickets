@@ -17,11 +17,11 @@ import { ReservationConsumer } from './events.controller';
           urls: [
             'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
           ],
-          queue: 'reservation_ttl_queue', // NOME DIFERENTE DAS FILAS DO MAIN.TS
+          queue: 'reservation_ttl_queue',
           queueOptions: {
             durable: true,
             arguments: {
-              'x-message-ttl': 300000, // 5 minutos
+              'x-message-ttl': 300000,
               'x-dead-letter-exchange': '',
               'x-dead-letter-routing-key': 'reservation_expiration_queue',
             },

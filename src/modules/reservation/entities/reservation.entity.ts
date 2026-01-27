@@ -22,7 +22,6 @@ export class Reservation {
   session: Session;
 
   @OneToMany(() => Seat, (seat) => seat.reservationId)
-  // @JoinColumn({ name: 'seat' })
   seat: Seat[];
 
   @Column({

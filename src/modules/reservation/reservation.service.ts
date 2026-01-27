@@ -13,7 +13,7 @@ export class ReservationService {
   constructor(
     @InjectRepository(Reservation) private reservRepo: Repository<Reservation>,
     @InjectRepository(Seat) private seatRepo: Repository<Seat>,
-    private dataSource: DataSource, // Para transações manuais
+    private dataSource: DataSource,
     @Inject('RMQ_SERVICE') private client: ClientProxy,
   ) {}
 
@@ -53,7 +53,6 @@ export class ReservationService {
 
       await queryRunner.commitTransaction();
 
-      // rabbitmq: enviar para fila com 30s
       this.client.emit('reservation_expired_trigger', {
         reservationId: savedRes.id,
       });
