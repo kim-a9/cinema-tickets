@@ -17,12 +17,11 @@ export class Reservation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Session)
+  @ManyToOne(() => Session, (session) => session)
   @JoinColumn({ name: 'session' })
-  session: string;
+  session: Session;
 
   @OneToMany(() => Seat, (seat) => seat.reservationId)
-  // @JoinColumn({ name: 'seat' })
   seat: Seat[];
 
   @Column({

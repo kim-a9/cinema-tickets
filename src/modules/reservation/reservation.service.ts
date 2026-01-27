@@ -13,7 +13,7 @@ export class ReservationService {
   constructor(
     @InjectRepository(Reservation) private reservRepo: Repository<Reservation>,
     @InjectRepository(Seat) private seatRepo: Repository<Seat>,
-    private dataSource: DataSource, // Para transações manuais
+    private dataSource: DataSource,
     @Inject('RMQ_SERVICE') private client: ClientProxy,
   ) {}
 
@@ -23,14 +23,11 @@ export class ReservationService {
     await queryRunner.startTransaction();
 
     try {
-      //  Evitar Deadlock: Sempre ordene os IDs dos assentos
       const sortedSeatIds = [...reservDto.seat].sort(((a, b) => a - b) as any);
 
-      // 2. Lock Pessimista ou Otimista?
-      // Como você já tem @VersionColumn, o TypeORM fará o check otimista no .save()
       const seats = await queryRunner.manager.find(Seat, {
         where: { id: In(sortedSeatIds), status: SeatStatus.AVAILABLE },
-        lock: { mode: 'pessimistic_write' }, // Garantia extra contra race conditions
+        lock: { mode: 'pessimistic_write' },
       });
 
       if (seats.length !== reservDto.seat.length) {
@@ -56,10 +53,8 @@ export class ReservationService {
 
       await queryRunner.commitTransaction();
 
-      // RabbitMQ: Enviar para fila com TTL de 30s
-      this.client.emit('reservation_created', {
+      this.client.emit('reservation_expired_trigger', {
         reservationId: savedRes.id,
-        seat: sortedSeatIds,
       });
 
       return savedRes;

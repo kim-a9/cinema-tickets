@@ -1,6 +1,5 @@
-import { Controller, Get, Body, Patch, Param } from '@nestjs/common';
+import { Controller, Get, Body, Param } from '@nestjs/common';
 import { SeatService } from './seat.service';
-import { UpdateSeatDTO } from './dto/update-seat.dto';
 
 @Controller('/seat')
 export class SeatController {
@@ -16,10 +15,5 @@ export class SeatController {
   @Get('/:id')
   async findOne(@Param('id') id: string) {
     return await this.seatService.findOne(id);
-  }
-
-  @Patch('/:id')
-  async update(@Param('id') id: string, @Body() updateSeatDto: UpdateSeatDTO) {
-    return await this.seatService.update(id, updateSeatDto);
   }
 }

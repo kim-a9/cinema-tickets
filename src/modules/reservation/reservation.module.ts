@@ -5,22 +5,33 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Reservation } from './entities/reservation.entity';
 import { Seat } from '../seat/entities/seat.entity';
+import { ReservationConsumer } from './events.controller';
 
 @Module({
   imports: [
     ClientsModule.register([
       {
-        name: 'RMQ_SERVICE', // <--- Esse nome precisa ser igual ao do @Inject
+        name: 'RMQ_SERVICE',
         transport: Transport.RMQ,
         options: {
-          urls: ['amqp://localhost:5672'], // URL do seu RabbitMQ
-          queue: 'reservation_queue', // Nome da fila
+          urls: [
+            'amqps://rxuaqmoi:p0tZgeywGHChMsKtZ_bn4j-kZve6aPx8@albatross.rmq.cloudamqp.com/rxuaqmoi',
+          ],
+          queue: 'reservation_ttl_queue',
+          queueOptions: {
+            durable: true,
+            arguments: {
+              'x-message-ttl': 300000,
+              'x-dead-letter-exchange': '',
+              'x-dead-letter-routing-key': 'reservation_expiration_queue',
+            },
+          },
         },
       },
     ]),
     TypeOrmModule.forFeature([Reservation, Seat]),
   ],
-  controllers: [ReservationController],
+  controllers: [ReservationController, ReservationConsumer],
   providers: [ReservationService],
 })
 export class ReservationModule {}
